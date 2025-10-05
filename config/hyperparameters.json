@@ -1,0 +1,143 @@
+{
+  "model_name": "exoplanet_classifier",
+  "version": "1.0.0",
+  "optimization": {
+    "enabled": true,
+    "search_method": "random",
+    "max_trials": 50,
+    "executions_per_trial": 2
+  },
+  "architecture": {
+    "layers": [
+      {
+        "type": "dense",
+        "units": [256, 300, 512],
+        "activation": "relu",
+        "tunable": true
+      },
+      {
+        "type": "dropout",
+        "rate": [0.3, 0.4, 0.5],
+        "tunable": true
+      },
+      {
+        "type": "dense",
+        "units": [128, 200, 256],
+        "activation": "relu",
+        "tunable": true
+      },
+      {
+        "type": "dropout",
+        "rate": [0.3, 0.4, 0.5],
+        "tunable": true
+      },
+      {
+        "type": "dense",
+        "units": [128, 200, 256],
+        "activation": "relu",
+        "tunable": true
+      },
+      {
+        "type": "dropout",
+        "rate": [0.2, 0.3, 0.4],
+        "tunable": true
+      },
+      {
+        "type": "dense",
+        "units": [64, 100, 128],
+        "activation": "relu",
+        "tunable": true
+      },
+      {
+        "type": "dropout",
+        "rate": [0.2, 0.3],
+        "tunable": true
+      },
+      {
+        "type": "dense",
+        "units": [64, 100],
+        "activation": "relu",
+        "tunable": true
+      }
+    ],
+    "batch_normalization": {
+      "enabled": [true, false],
+      "tunable": true
+    }
+  },
+  "optimizer": {
+    "type": ["adam", "adamw", "rmsprop"],
+    "learning_rate": {
+      "min": 0.0001,
+      "max": 0.01,
+      "step": 0.0001,
+      "sampling": "log"
+    },
+    "beta_1": [0.9, 0.95],
+    "beta_2": [0.999, 0.9999],
+    "weight_decay": [0.0, 0.0001, 0.001]
+  },
+  "training": {
+    "epochs": {
+      "min": 50,
+      "max": 150,
+      "default": 100
+    },
+    "batch_size": [16, 32, 64, 128],
+    "validation_split": 0.2,
+    "early_stopping": {
+      "monitor": "val_loss",
+      "patience": [10, 15, 20],
+      "min_delta": 0.0001,
+      "restore_best_weights": true
+    },
+    "reduce_lr": {
+      "monitor": "val_loss",
+      "factor": [0.3, 0.5, 0.7],
+      "patience": [5, 7, 10],
+      "min_lr": 0.00001
+    }
+  },
+  "regularization": {
+    "l1": [0.0, 0.00001, 0.0001],
+    "l2": [0.0, 0.00001, 0.0001, 0.001],
+    "dropout_rate": {
+      "min": 0.2,
+      "max": 0.5,
+      "step": 0.1
+    }
+  },
+  "data_augmentation": {
+    "enabled": false,
+    "noise_factor": [0.0, 0.01, 0.05],
+    "class_weights": {
+      "auto": true,
+      "manual": null
+    }
+  },
+  "best_model": {
+    "default": {
+      "layers": [
+        {"type": "dense", "units": 300, "activation": "relu"},
+        {"type": "dropout", "rate": 0.4},
+        {"type": "dense", "units": 200, "activation": "relu"},
+        {"type": "dropout", "rate": 0.4},
+        {"type": "dense", "units": 200, "activation": "relu"},
+        {"type": "dropout", "rate": 0.3},
+        {"type": "dense", "units": 100, "activation": "relu"},
+        {"type": "dropout", "rate": 0.3},
+        {"type": "dense", "units": 100, "activation": "relu"}
+      ],
+      "optimizer": "adam",
+      "learning_rate": 0.001,
+      "batch_size": 32,
+      "epochs": 100
+    }
+  },
+  "search_space_notes": {
+    "architecture": "Tunable layer sizes and dropout rates for optimal regularization",
+    "optimizer": "Test Adam, AdamW, and RMSprop with log-scale learning rates",
+    "training": "Variable batch sizes and early stopping patience",
+    "regularization": "L1/L2 penalties to prevent overfitting on imbalanced classes"
+  }
+}
